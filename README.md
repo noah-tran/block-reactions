@@ -1,58 +1,59 @@
 # Block Reactions
 
-> Clickable emoji and custom-image reaction pills for Markdown blocks in Obsidian (Local-first, Desktop & Mobile, MIT).
->
-> **Start here:** Read [BRIEF.md](BRIEF.md) for the full product brief and next steps, then follow [docs/00-START-HERE.md](docs/00-START-HERE.md).
+> Clickable emoji and custom-image reaction pills for Markdown blocks and notes in Obsidian (Local-first, Desktop & Mobile, MIT).
 
-> Built from `prj-template` — a stack-agnostic, gate-driven project template from naming to release, with an optional model routing kit for Claude Code.
+Attach interactive reaction pills (`[🔥 2] [💡 1] [+]`) to any paragraph, heading, blockquote, callout, list item, or note—synced cleanly via a vault JSON sidecar file without cluttering your prose.
 
-## Getting started
+## Features
 
-1. **Create your repository** from this template (or clone it).
-2. **Run the init script** to set your project name and slug, replace `Block Reactions` / `block-reactions` placeholders, and reset `CHANGELOG.md`:
-   - macOS / Linux: `./scripts/init.sh`
-   - Windows (PowerShell): `.\scripts\init.ps1`
-3. **Open [docs/00-START-HERE.md](docs/00-START-HERE.md)** to follow the gated lifecycle from PRD to release.
-4. **Agents:** See [AGENTS.md](AGENTS.md) (referenced by [CLAUDE.md](CLAUDE.md) and [GEMINI.md](GEMINI.md)).
+- **100% local & offline:** Uses a bundled offline Unicode emoji dataset and local vault JSON storage. Zero network calls, zero telemetry, zero bundled images.
+- **Live Preview & Reading View:** Interactive pills render in both CodeMirror 6 Live Preview and Reading View.
+- **Counter or Toggle mode:**
+  - **Counter mode (default):** Click increments (`+1`), right-click or `Shift+click` decrements/removes (ideal for progressive resonance / re-read counters).
+  - **Toggle mode:** Click toggles between `1` and `0`.
+- **Optional custom image folder:** Point to any vault folder (for example `_memes/`) containing PNG, JPG, GIF, or WebP files to react with crisp `16×16` custom image pills.
+- **Sync-friendly storage & clean anchoring:** Stores reaction counts in a vault JSON file (`_block-reactions.json`), supports `^block-id` anchors or a **Never modify Markdown** fingerprint mode, and migrates automatically on note rename/delete.
+- **Reactions explorer sidebar:** Filter reacted blocks across your vault by reaction, folder, or text, sort by count or recency, and click to jump directly to the block.
+- **Desktop & Mobile (`isDesktopOnly: false`):** Touch-friendly pill targets and picker grid.
 
-## Folder map
+## Commands
 
-```text
-.
-├── AGENTS.md                   # Single source of truth for all coding agents
-├── CLAUDE.md                   # Pointer to AGENTS.md for Claude Code
-├── GEMINI.md                   # Pointer to AGENTS.md for Gemini / Antigravity
-├── README.md                   # Project overview and folder map
-├── CHANGELOG.md                # Release history (Keep a Changelog format)
-├── .claude/
-│   └── agents/                 # Optional Claude Code model routing agents
-│       ├── deep-reasoner.md
-│       ├── fast-worker.md
-│       └── gatekeeper.md
-├── docs/
-│   ├── 00-START-HERE.md        # Lifecycle table, reading order, and routing opt-out
-│   ├── PRD.md                  # Stage 1: Problem, users, v1 scope, non-goals, metrics
-│   ├── APP-FLOW.md             # Stage 2: IA, user flows, screens, empty/loading/error states
-│   ├── TRD.md                  # Stage 3: Stack choice, architecture, data, APIs, security
-│   ├── IMPLEMENTATION-PLAN.md  # Stage 4: Milestones and single-session tasks
-│   ├── TESTING-GUIDE.md        # Stage 5: Test strategy and manual checklist
-│   ├── CONVENTIONS.md          # Naming, commits, SemVer, cross-platform rules
-│   ├── RELEASE.md              # Stage 6: Release, deploy, smoke test, rollback
-│   ├── LESSONS.md              # Stage 7: Try-and-fail log
-│   └── decisions/              # Stage 7: Architecture Decision Records (ADRs)
-│       ├── README.md
-│       └── 0000-template.md
-├── .github/
-│   ├── ISSUE_TEMPLATE/
-│   │   ├── bug.md
-│   │   ├── feature.md
-│   │   └── task.md
-│   └── workflows/
-│       └── ci.yml              # Docs lint/link check + commented stack job placeholders
-├── scripts/
-│   ├── init.sh                 # macOS/Linux project initializer
-│   └── init.ps1                # Windows PowerShell project initializer
-├── .editorconfig
-├── .gitattributes
-└── .gitignore
+All commands have **no default hotkeys**; bind your own in **Settings -> Hotkeys**.
+
+| Command | Description |
+| :--- | :--- |
+| **Add reaction to current block** | Opens the reaction picker for the block under the editor cursor. |
+| **Add reaction to current note** | Opens the reaction picker for the active note's reaction bar. |
+| **Open reactions explorer** | Opens or focuses the Reactions Explorer sidebar pane. |
+
+## Settings
+
+| Setting | Default | Description |
+| :--- | :--- | :--- |
+| **Pill click mode** | `Counter (+1 on click)` | Choose `Counter` or `Toggle (1 / 0)`. |
+| **Quick-react emojis** | `🔥 💡 ❤️ ⭐ 🤔 ✅ 👀 📌` | Space/comma-separated favorites shown at the top of the picker. |
+| **Note-level reaction bar** | `Bottom of note` | Show at `Top of note`, `Bottom of note`, or `Hidden`. |
+| **Show quick-add button on active block** | `On` | Shows `+` on the active block in Live Preview and on hover in Reading View. |
+| **Reactions file path** | `_block-reactions.json` | Vault JSON path for storing reactions across devices. |
+| **Never modify Markdown files** | `Off` | Use content fingerprints instead of appending `^block-id` anchors. |
+| **Custom image folder** | *(empty)* | Optional vault folder of local PNG/JPG/GIF/WebP files for custom reaction pills. |
+
+## Development
+
+```powershell
+npm.cmd install
+npm.cmd run typecheck
+npm.cmd run lint
+npm.cmd run test
+npm.cmd run build
 ```
+
+To test manually in a vault, copy `main.js`, `manifest.json`, and `styles.css` into `<your-vault>/.obsidian/plugins/block-reactions/` and enable **Block Reactions** in Community Plugins.
+
+## Privacy & Offline Notice
+
+Block Reactions makes **zero network requests** and stores all settings and reaction records locally inside your vault.
+
+## License
+
+[MIT](LICENSE)
