@@ -1,6 +1,6 @@
 {
   "name": "block-reactions",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Attach clickable emoji and custom image reaction pills to Markdown blocks and notes locally.",
   "main": "main.js",
   "scripts": {
