@@ -29,7 +29,7 @@ export class ReactionManager {
 	private customImages: CustomImageItem[] = [];
 	private customImageByShortcode: Map<string, CustomImageItem> = new Map();
 	private listeners: Set<() => void> = new Set();
-	private saveTimer: ReturnType<typeof setTimeout> | null = null;
+	private saveTimer: number | null = null;
 	private lastWrittenJson: string | null = null;
 
 	constructor(app: App, getSettings: () => BlockReactionsSettings) {
@@ -56,8 +56,8 @@ export class ReactionManager {
 	}
 
 	dispose(): void {
-		if (this.saveTimer) {
-			clearTimeout(this.saveTimer);
+		if (this.saveTimer !== null) {
+			window.clearTimeout(this.saveTimer);
 			this.saveTimer = null;
 		}
 		this.listeners.clear();
@@ -190,10 +190,10 @@ export class ReactionManager {
 	}
 
 	private scheduleSave(): void {
-		if (this.saveTimer) {
-			clearTimeout(this.saveTimer);
+		if (this.saveTimer !== null) {
+			window.clearTimeout(this.saveTimer);
 		}
-		this.saveTimer = setTimeout(() => {
+		this.saveTimer = window.setTimeout(() => {
 			this.saveTimer = null;
 			void this.flushSave();
 		}, 300);

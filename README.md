@@ -1,30 +1,62 @@
 # Block Reactions
 
-> Clickable emoji and custom-image reaction pills for Markdown blocks and notes in Obsidian (Local-first, Desktop & Mobile, MIT).
+[![GitHub release](https://img.shields.io/github/v/release/noah-tran/block-reactions)](https://github.com/noah-tran/block-reactions/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Platform: Desktop & Mobile](https://img.shields.io/badge/Platform-Desktop%20%26%20Mobile-purple)
 
-Attach interactive reaction pills (`[🔥 2] [💡 1] [+]`) to any paragraph, heading, blockquote, callout, list item, or note—synced cleanly via a vault JSON sidecar file without cluttering your prose.
+An unbranded, local-first Obsidian community plugin for attaching clickable emoji and custom-image reaction pills (`[🔥 2] [💡 1] [+]`) to Markdown blocks and notes—on both Desktop and Mobile (`minAppVersion: 1.6.0`).
 
 ## Features
 
-- **100% local & offline:** Uses a bundled offline Unicode emoji dataset and local vault JSON storage. Zero network calls, zero telemetry, zero bundled images.
+- **100% local & offline:** Uses a bundled offline Unicode emoji dataset and local vault JSON storage. Zero network calls, zero telemetry, and zero bundled copyrighted images.
 - **Live Preview & Reading View:** Interactive pills render in both CodeMirror 6 Live Preview and Reading View.
 - **Counter or Toggle mode:**
   - **Counter mode (default):** Click increments (`+1`), right-click or `Shift+click` decrements/removes (ideal for progressive resonance / re-read counters).
   - **Toggle mode:** Click toggles between `1` and `0`.
 - **Optional custom image folder:** Point to any vault folder (for example `_memes/`) containing PNG, JPG, GIF, or WebP files to react with crisp `16×16` custom image pills.
 - **Sync-friendly storage & clean anchoring:** Stores reaction counts in a vault JSON file (`_block-reactions.json`), supports `^block-id` anchors or a **Never modify Markdown** fingerprint mode, and migrates automatically on note rename/delete.
-- **Reactions explorer sidebar:** Filter reacted blocks across your vault by reaction, folder, or text, sort by count or recency, and click to jump directly to the block.
+- **Reactions Explorer sidebar:** Filter reacted blocks across your vault by reaction, folder, or text, sort by count or recency, and click to jump directly to the block.
 - **Desktop & Mobile (`isDesktopOnly: false`):** Touch-friendly pill targets and picker grid.
+
+---
+
+## Installation
+
+### Community Plugins (after listing approval)
+1. Open **Settings → Community plugins** in Obsidian.
+2. Search for **Block Reactions**, then click **Install** and **Enable**.
+
+### Using BRAT (beta / pre-listing)
+1. Install the [BRAT](https://github.com/TfTHacker/obsidian42-brat) plugin.
+2. Click **Add Beta plugin** and enter `noah-tran/block-reactions`.
+3. Enable **Block Reactions** in **Settings → Community plugins**.
+
+### Manual installation
+1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest GitHub Release](https://github.com/noah-tran/block-reactions/releases/latest).
+2. Create `<YourVault>/.obsidian/plugins/block-reactions/` and copy those three files into it.
+3. Reload Obsidian and enable **Block Reactions** in **Settings → Community plugins**.
+
+---
+
+## Quick start
+
+1. Place your cursor on any paragraph, heading, blockquote, callout, or list item and click `+` (or run **Add reaction to current block**).
+2. Pick an emoji from the quick bar or search the catalog (or pick from your custom image folder if configured).
+3. Click any pill to react again; right-click or `Shift+click` to decrement or remove. Open **Reactions explorer** from the ribbon icon to browse all reacted blocks across your vault.
+
+---
 
 ## Commands
 
-All commands have **no default hotkeys**; bind your own in **Settings -> Hotkeys**.
+No default hotkeys are shipped. You can bind your own hotkeys in **Settings → Hotkeys**:
 
 | Command | Description |
 | :--- | :--- |
 | **Add reaction to current block** | Opens the reaction picker for the block under the editor cursor. |
 | **Add reaction to current note** | Opens the reaction picker for the active note's reaction bar. |
 | **Open reactions explorer** | Opens or focuses the Reactions Explorer sidebar pane. |
+
+---
 
 ## Settings
 
@@ -38,22 +70,29 @@ All commands have **no default hotkeys**; bind your own in **Settings -> Hotkeys
 | **Never modify Markdown files** | `Off` | Use content fingerprints instead of appending `^block-id` anchors. |
 | **Custom image folder** | *(empty)* | Optional vault folder of local PNG/JPG/GIF/WebP files for custom reaction pills. |
 
-## Development
+---
 
-```powershell
-npm.cmd install
-npm.cmd run typecheck
-npm.cmd run lint
-npm.cmd run test
-npm.cmd run build
+## Privacy & network usage
+
+This release makes **zero network requests**, collects zero telemetry, and stores all settings and reaction records locally inside your Obsidian vault.
+
+---
+
+## Development & testing
+
+```bash
+npm install
+npm test
+npm run lint
+npm run build
 ```
 
-To test manually in a vault, copy `main.js`, `manifest.json`, and `styles.css` into `<your-vault>/.obsidian/plugins/block-reactions/` and enable **Block Reactions** in Community Plugins.
+> **Windows PowerShell note:** If `npm.ps1` is blocked by execution policy, use `npm.cmd test`, `npm.cmd run lint`, and `npm.cmd run build`.
 
-## Privacy & Offline Notice
-
-Block Reactions makes **zero network requests** and stores all settings and reaction records locally inside your vault.
+---
 
 ## License
 
-[MIT](LICENSE)
+Copyright (c) 2026 [noah-tran](https://github.com/noah-tran)
+
+Licensed under the [MIT License](LICENSE).
