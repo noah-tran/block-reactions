@@ -36,6 +36,18 @@ const VALID_BAR_POSITIONS: ReadonlySet<NoteBarPosition> = new Set([
 	"hidden",
 ]);
 
+export function normalizeSidecarPath(input: string): string {
+	const trimmed = input.trim().replace(/^\/+|\/+$/g, "");
+	if (!trimmed) {
+		return DEFAULT_SETTINGS.sidecarPath;
+	}
+	return trimmed.endsWith(".json") ? trimmed : `${trimmed}.json`;
+}
+
+export function normalizeCustomImageFolder(input: string): string {
+	return input.trim().replace(/^\/+|\/+$/g, "");
+}
+
 export function parseQuickEmojisInput(input: string): string[] {
 	const parts = input
 		.split(/[\s,]+/)
@@ -76,19 +88,14 @@ export function mergeSettings(raw: unknown): BlockReactionsSettings {
 			)
 		: [...DEFAULT_QUICK_EMOJIS];
 
-	const rawSidecar =
+	const sidecarPath =
 		typeof obj.sidecarPath === "string"
-			? obj.sidecarPath.trim().replace(/^\/+|\/+$/g, "")
-			: "";
-	const sidecarPath = rawSidecar
-		? rawSidecar.endsWith(".json")
-			? rawSidecar
-			: `${rawSidecar}.json`
-		: DEFAULT_SETTINGS.sidecarPath;
+			? normalizeSidecarPath(obj.sidecarPath)
+			: DEFAULT_SETTINGS.sidecarPath;
 
 	const customImageFolder =
 		typeof obj.customImageFolder === "string"
-			? obj.customImageFolder.trim().replace(/^\/+|\/+$/g, "")
+			? normalizeCustomImageFolder(obj.customImageFolder)
 			: DEFAULT_SETTINGS.customImageFolder;
 
 	return {

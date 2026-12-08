@@ -17,7 +17,7 @@ Single source of truth for all coding agents (Claude, Codex, Antigravity, Grok).
 
 - **Project name:** Block Reactions
 - **Project slug:** block-reactions
-- **Stack:** TypeScript, Obsidian API (`minAppVersion: 1.6.0`, `isDesktopOnly: false`), CodeMirror 6 (`@codemirror/view`, `@codemirror/state`), esbuild, Vitest, ESLint + `eslint-plugin-obsidianmd` (zero runtime dependencies)
+- **Stack:** TypeScript, Obsidian API (`minAppVersion: 1.7.2`, `isDesktopOnly: false`), CodeMirror 6 (`@codemirror/view`, `@codemirror/state`), esbuild, Vitest, ESLint + `eslint-plugin-obsidianmd` (zero runtime dependencies)
 - **Install command:** `npm.cmd install` (use `npm.cmd` on Windows PowerShell)
 - **Dev command:** `npm.cmd run dev`
 - **Test command:** `npm.cmd run test`

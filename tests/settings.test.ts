@@ -3,6 +3,8 @@ import {
 	DEFAULT_QUICK_EMOJIS,
 	DEFAULT_SETTINGS,
 	mergeSettings,
+	normalizeCustomImageFolder,
+	normalizeSidecarPath,
 	parseQuickEmojisInput,
 } from "../src/core/settings";
 
@@ -26,5 +28,17 @@ describe("settings", () => {
 		expect(merged.sidecarPath).toBe("data/reactions.json");
 		expect(merged.neverModifyMarkdown).toBe(true);
 		expect(merged.customImageFolder).toBe("_memes");
+	});
+
+	it("normalizes sidecar paths and custom image folders", () => {
+		expect(normalizeSidecarPath("")).toBe(DEFAULT_SETTINGS.sidecarPath);
+		expect(normalizeSidecarPath("  /data/reactions/  ")).toBe(
+			"data/reactions.json",
+		);
+		expect(normalizeSidecarPath("/notes/custom.json/")).toBe(
+			"notes/custom.json",
+		);
+		expect(normalizeCustomImageFolder("  /_memes/sub/  ")).toBe("_memes/sub");
+		expect(normalizeCustomImageFolder("   ")).toBe("");
 	});
 });

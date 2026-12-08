@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Platform: Desktop & Mobile](https://img.shields.io/badge/Platform-Desktop%20%26%20Mobile-purple)
 
-An unbranded, local-first Obsidian community plugin for attaching clickable emoji and custom-image reaction pills (`[🔥 2] [💡 1] [+]`) to Markdown blocks and notes—on both Desktop and Mobile (`minAppVersion: 1.6.0`).
+An unbranded, local-first Obsidian community plugin for attaching clickable emoji and custom-image reaction pills (`[🔥 2] [💡 1] [+]`) to Markdown blocks and notes—on both Desktop and Mobile (`minAppVersion: 1.7.2`).
 
 ## Features
 

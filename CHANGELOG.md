@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Raised `minAppVersion` to `1.7.2` in `manifest.json` to match `Workspace.revealLeaf()` API requirements.
+- Implemented dual-support declarative `getSettingDefinitions()`, `getControlValue()`, and `setControlValue()` on `BlockReactionsSettingTab` (keeping `display()` for Obsidian versions prior to `1.13.0`) so settings appear in Obsidian 1.13+ settings search.
+- Replaced vault-wide `getFiles()` and `getMarkdownFiles()` enumeration in `ReactionManager` with scoped `getAbstractFileByPath()` lookups and `TFolder.children` traversal.
+
 ## [0.1.0] - 2026-12-08
 
 ### Added

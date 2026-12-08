@@ -1,5 +1,6 @@
-import { TFile, normalizePath, type App } from "obsidian";
-import { buildCustomImageIndex } from "../core/custom-images";
+import { TFile, TFolder, normalizePath, type App } from "obsidian";
+import { buildCustomImageIndex, type FileLike } from "../core/custom-images";
+import { normalizeCustomImageFolder } from "../core/settings";
 import {
 	applyReactionClick,
 	createEmptyStore,
@@ -21,6 +22,20 @@ import type {
 	ReactionEntry,
 	ReactionStoreData,
 } from "../types";
+
+function collectFolderFiles(folder: TFolder, out: FileLike[]): void {
+	for (const child of folder.children) {
+		if (child instanceof TFile) {
+			out.push({
+				path: child.path,
+				basename: child.basename,
+				extension: child.extension,
+			});
+		} else if (child instanceof TFolder) {
+			collectFolderFiles(child, out);
+		}
+	}
+}
 
 export class ReactionManager {
 	private readonly app: App;
@@ -79,12 +94,18 @@ export class ReactionManager {
 	}
 
 	rebuildCustomImageIndex(): void {
-		const folder = this.getSettings().customImageFolder;
-		const files = this.app.vault.getFiles().map((file) => ({
-			path: file.path,
-			basename: file.basename,
-			extension: file.extension,
-		}));
+		const folder = normalizeCustomImageFolder(
+			this.getSettings().customImageFolder,
+		);
+		const files: FileLike[] = [];
+		if (folder) {
+			const folderEntry = this.app.vault.getAbstractFileByPath(
+				normalizePath(folder),
+			);
+			if (folderEntry instanceof TFolder) {
+				collectFolderFiles(folderEntry, files);
+			}
+		}
 		this.customImages = buildCustomImageIndex(files, folder);
 		this.customImageByShortcode.clear();
 		for (const item of this.customImages) {
@@ -172,12 +193,10 @@ export class ReactionManager {
 	}
 
 	pruneOrphanNotes(): number {
-		const existingPaths = new Set(
-			this.app.vault.getMarkdownFiles().map((file) => file.path),
-		);
 		let removed = 0;
 		for (const notePath of Object.keys(this.data.notes)) {
-			if (!existingPaths.has(notePath)) {
+			const existing = this.app.vault.getAbstractFileByPath(notePath);
+			if (!(existing instanceof TFile)) {
 				delete this.data.notes[notePath];
 				removed += 1;
 			}
