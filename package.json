@@ -1,0 +1,44 @@
+{
+  "name": "block-reactions",
+  "version": "0.1.0",
+  "description": "Attach clickable emoji and custom image reaction pills to Markdown blocks and notes locally.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit --skipLibCheck && node esbuild.config.mjs production",
+    "typecheck": "tsc --noEmit --skipLibCheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint ."
+  },
+  "keywords": [
+    "obsidian",
+    "plugin",
+    "reactions",
+    "emoji",
+    "blocks"
+  ],
+  "author": "noah-tran",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/noah-tran/block-reactions.git"
+  },
+  "homepage": "https://github.com/noah-tran/block-reactions#readme",
+  "bugs": {
+    "url": "https://github.com/noah-tran/block-reactions/issues"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@codemirror/state": "^6.4.0",
+    "@codemirror/view": "^6.28.0",
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.24.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-obsidianmd": "^0.6.0",
+    "obsidian": "latest",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^2.1.0"
+  }
+}
