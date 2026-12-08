@@ -1,70 +1,101 @@
-Status: Draft | In review | Approved
-Owner: {{OWNER}}
-Approved by / date: {{APPROVED_BY_DATE}}
-Last updated: {{LAST_UPDATED}}
+Status: Approved
+Owner: noah-tran
+Approved by / date: noah-tran / 2026-12-08
+Last updated: 2026-12-08
 
 # Technical Requirements Document (TRD) — Block Reactions
 
-## 1. Purpose
+## 1. Stack & Tooling
 
-This document defines **how** the product will be built: stack selection, system architecture, data model, APIs, security, and environments. It is written in **Stage 3** after [APP-FLOW.md](APP-FLOW.md) is `Approved`, and must be marked `Approved` before writing [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md).
+- **Language:** TypeScript (strict mode, `target: "ES2018"`).
+- **Platform:** Obsidian Desktop & Mobile (`minAppVersion: "1.6.0"`, `isDesktopOnly: false`).
+- **Editor Integration:** CodeMirror 6 (`@codemirror/view`, `@codemirror/state`, `editorInfoField` from `obsidian`) + `MarkdownPostProcessor`.
+- **Runtime Dependencies:** `0` external runtime packages.
+- **Build & Test:** `esbuild` (CJS bundle to `main.js`), `vitest` (unit tests), `eslint` + `eslint-plugin-obsidianmd` (linting).
+- **License:** MIT.
 
-## 2. Template
+## 2. Module Architecture
 
-### 2.1 Stack choice
-- **Frontend / Client:** {{FRONTEND_STACK}}
-- **Backend / API:** {{BACKEND_STACK}}
-- **Database / Storage:** {{DATABASE_STACK}}
-- **Hosting / Deployment:** {{HOSTING_STACK}}
-- **Rationale:** {{STACK_RATIONALE}}
+```text
+src/
+├── types.ts                    # Shared domain types & interfaces
+├── core/
+│   ├── emoji-data.ts           # Offline curated Unicode emoji catalog & search
+│   ├── anchoring.ts            # ^block-id & fp-xxxxxxxx fingerprint anchoring, excerpt & block detection
+│   ├── store.ts                # Pure ReactionStoreData CRUD, click modes, migration & explorer queries
+│   ├── custom-images.ts        # Folder-scoped image indexing & slug collision handling
+│   └── settings.ts             # Defaults, safe mergeSettings, quick-emoji parser
+├── vault/
+│   └── reaction-manager.ts     # In-memory index, debounced Vault API JSON persistence, self-write guard
+├── editor/
+│   ├── live-preview.ts         # CM6 ViewPlugin + WidgetType for Live Preview pills
+│   └── reading-view.ts         # MarkdownPostProcessor + note-level reaction bar
+├── ui/
+│   ├── pill-renderer.ts        # Shared Obsidian DOM pill row renderer (no innerHTML)
+│   ├── picker-modal.ts         # Searchable Unicode + custom image picker modal
+│   ├── explorer-view.ts        # Reactions Explorer ItemView sidebar
+│   └── settings-tab.ts         # PluginSettingTab using .setHeading()
+└── main.ts                     # Plugin lifecycle, commands, menus, vault event listeners
+```
 
-### 2.2 Architecture overview
-{{ARCHITECTURE_OVERVIEW}}
+## 3. Data Schemas
 
-### 2.3 Data model
-{{DATA_MODEL}}
+### `ReactionStoreData` (Sidecar JSON)
+```json
+{
+  "version": 1,
+  "notes": {
+    "path/to/note.md": {
+      "__note__": {
+        "reactions": {
+          "emoji:🔥": { "count": 1, "updatedAt": 1765200000000 }
+        },
+        "excerpt": "Note title",
+        "lineHint": 0,
+        "updatedAt": 1765200000000
+      },
+      "br-a1b2c3": {
+        "reactions": {
+          "emoji:💡": { "count": 3, "updatedAt": 1765200005000 },
+          "custom:doge": { "count": 1, "updatedAt": 1765200008000 }
+        },
+        "excerpt": "Key insight paragraph...",
+        "lineHint": 14,
+        "updatedAt": 1765200008000
+      }
+    }
+  }
+}
+```
 
-### 2.4 APIs and contracts
-{{API_CONTRACTS}}
+### `BlockReactionsSettings`
+- `clickMode`: `"counter" | "toggle"` (default `"counter"`)
+- `noteBarPosition`: `"top" | "bottom" | "hidden"` (default `"bottom"`)
+- `quickEmojis`: `string[]` (default `["🔥", "💡", "❤️", "⭐", "🤔", "✅", "👀", "📌"]`)
+- `sidecarPath`: `string` (default `"_block-reactions.json"`)
+- `neverModifyMarkdown`: `boolean` (default `false`)
+- `customImageFolder`: `string` (default `""`)
+- `showHoverAddButton`: `boolean` (default `true`)
 
-### 2.5 Security and privacy
-- **AuthN / AuthZ:** {{AUTH_APPROACH}}
-- **Secrets & env vars:** {{SECRETS_APPROACH}}
-- **Data protection:** {{DATA_PROTECTION}}
+## 4. Persistence & Sync Safety
 
-### 2.6 Environments
-| Environment | Purpose | URL / Target | Env vars prefix |
-|---|---|---|---|
-| Local | {{LOCAL_PURPOSE}} | {{LOCAL_TARGET}} | `{{ENV_PREFIX}}` |
-| Staging | {{STAGING_PURPOSE}} | {{STAGING_TARGET}} | `{{ENV_PREFIX}}` |
-| Production | {{PROD_PURPOSE}} | {{PROD_TARGET}} | `{{ENV_PREFIX}}` |
+- Sidecar writes are debounced (`300ms`) and serialized cleanly via Vault API (`app.vault.create` / `app.vault.modify`).
+- A `lastWrittenJson` self-write guard prevents re-parsing our own sidecar write when `vault.on("modify")` fires.
+- External sync updates (e.g. Obsidian Sync / Syncthing updating the sidecar file) trigger `reloadFromVault()` and refresh all open views.
 
-## 3. How to fill it
+## 5. Obsidian Developer Policy Compliance
 
-- **2.1 Stack choice:** Choose the simplest stack that fits the v1 requirements and team skills. Record key trade-offs in `docs/decisions/` if needed.
-- **2.2 Architecture overview:** Describe components, boundaries, and data flow (a short diagram or bullet list is enough).
-- **2.3 Data model:** List entities, fields, types, and relationships.
-- **2.4 APIs and contracts:** Document endpoints, payloads, or local storage/IPC interfaces.
-- **2.5 Security and privacy:** Specify authentication, authorization, input validation, and secret management.
-- **2.6 Environments:** Define local, staging, and production targets and update `Project facts` in [AGENTS.md](../AGENTS.md) once approved.
+| Requirement | Implementation |
+| :--- | :--- |
+| Zero network calls | Bundled offline emoji dataset; custom images loaded locally via `app.vault.getResourcePath()`. |
+| No `innerHTML` | Built exclusively with Obsidian `createDiv`, `createEl`, `createSpan`, `setText`. |
+| Vault API over adapter | Uses `app.vault.read`, `app.vault.modify`, `app.vault.create`, `normalizePath`. |
+| Sentence case UI | All commands, headings, settings, and notices use sentence case. |
+| No default hotkeys | Commands register without `hotkeys`. |
+| Mobile parity | `isDesktopOnly: false`; touch-friendly pill & picker controls. |
 
-## 4. Example - delete me
+## 6. Phase 2 Design (Not Built in MVP)
 
-> **Example - delete me** (fictional app: **Waterlog**)
->
-> - **Stack choice:** Next.js (TypeScript) + SQLite via Drizzle ORM, deployed on a single Fly.io instance. Chosen for fast local iteration and zero external DB ops for v1.
-> - **Architecture overview:** Monolithic web app; server actions handle drink logging and goal updates; SQLite persists entries on a mounted volume.
-> - **Data model:**
->   - `drink_logs`: `id` (text PK), `amount_ml` (integer), `logged_at` (ISO timestamp).
->   - `settings`: `id` (integer PK), `daily_goal_ml` (integer, default 2000).
-> - **APIs:** `POST /api/logs` (`{ amountMl }`), `DELETE /api/logs/:id`, `GET /api/summary?days=7`, `PUT /api/settings` (`{ dailyGoalMl }`).
-> - **Security:** Single-user v1 behind basic session cookie; all inputs validated with Zod (`amountMl` between 1 and 5000).
-> - **Environments:** Local (`http://localhost:3000`, `WATERLOG_*`), Production (`https://waterlog.example.com`, `WATERLOG_*`).
-
-## 5. Done when
-
-- [ ] Stack is chosen and justified.
-- [ ] Data model and APIs cover every screen and flow in `APP-FLOW.md`.
-- [ ] Security, validation, and environment requirements are defined.
-- [ ] `Project facts` in `AGENTS.md` is updated with real install/dev/test/build commands.
-- [ ] Header `Status` is set to `Approved` with approver name and date.
+1. **Multi-author attribution:** Optional local author handle setting; store per-author sets alongside counts and display contributors on pill hover.
+2. **Frontmatter summary sync:** On-demand command to write top reactions or total count into note frontmatter for Obsidian Bases / Dataview queries.
+3. **Keyboard quick-react chord:** Dedicated quick-react palette cycling recent emojis without opening the full modal.

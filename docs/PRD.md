@@ -1,70 +1,66 @@
-Status: Draft | In review | Approved
-Owner: {{OWNER}}
-Approved by / date: {{APPROVED_BY_DATE}}
-Last updated: {{LAST_UPDATED}}
+Status: Approved
+Owner: noah-tran
+Approved by / date: noah-tran / 2026-12-08
+Last updated: 2026-12-08
 
 # Product Requirements Document (PRD) — Block Reactions
 
-## 1. Purpose
+## 1. Overview & Vision
 
-This document defines **what** we are building and **why**. It is written in **Stage 1** after repo initialization and must be marked `Approved` before designing flows in [APP-FLOW.md](APP-FLOW.md).
+Block Reactions is a standalone, unbranded, local-first, MIT-licensed Obsidian community plugin that brings clickable emoji and custom-image reaction pills (`[🔥 2] [💡 1] [+]`) to any Markdown heading, paragraph, callout, blockquote, list item, or note inside Obsidian.
 
-## 2. Template
+### Core Principles
+- **100% Local-first & offline:** All reaction data lives in a sync-friendly JSON sidecar file inside the vault. Zero network calls, zero telemetry, zero bundled copyrighted images.
+- **Unbranded & neutral:** No third-party brand names (no Slack, Notion, Discord, GitHub) and no `"Obsidian"` in the plugin name, ID, or command names.
+- **Obsidian-native:** Follows official Obsidian plugin guidelines—Vault API over raw adapter where possible, no `innerHTML`, sentence case UI, CSS variables for theming, zero default hotkeys, and full desktop + mobile parity (`isDesktopOnly: false`).
 
-### 2.1 Problem statement
-{{PROBLEM_STATEMENT}}
+## 2. Proposed Plugin Names (3 Neutral Options)
 
-### 2.2 Target users
-- **Primary:** {{PRIMARY_USER}}
-- **Secondary:** {{SECONDARY_USER}}
+| Option | Display Name | Plugin ID | Tagline | Rationale |
+| :--- | :--- | :--- | :--- | :--- |
+| **1 (Selected)** | **Block Reactions** | `block-reactions` | Attach clickable emoji and custom image reaction pills to Markdown blocks and notes locally. | Clear, concise, directly describes the core primitive. |
+| **2** | **Margin Reactions** | `margin-reactions` | Lightweight reaction pills in the margin of your notes. | Implies margin-only placement; pills render inline below blocks too. |
+| **3** | **Inline Reactions** | `inline-reactions` | React to blocks and notes with clickable emoji pills. | Slightly ambiguous with inline text spans vs block-level reactions. |
 
-### 2.3 v1 scope (must-haves)
-- {{SCOPE_ITEM_1}}
-- {{SCOPE_ITEM_2}}
+## 3. Problem Statement
 
-### 2.4 Non-goals (explicitly out of scope for v1)
-- {{NON_GOAL_1}}
-- {{NON_GOAL_2}}
+Readers and writers in Obsidian often want a lightweight, tactile way to mark high-signal paragraphs during re-reads, track emotional resonance in journals, or leave quick reactions in shared vaults—without cluttering prose with heavy callouts, comments, or excessive highlights.
 
-### 2.5 Success metrics
-- {{METRIC_1}}
-- {{METRIC_2}}
+## 4. Target Users
 
-### 2.6 Open questions
-- {{OPEN_QUESTION_1}}
+- **Primary:** Solo PKM users using progressive resonance counters (`🔥`, `💡`, `⭐`) to surface their best ideas across re-reads, and journalers tagging daily reflections.
+- **Secondary:** Small teams or multi-device users sharing vaults via Obsidian Sync, Syncthing, or Git who want non-intrusive block feedback.
 
-## 3. How to fill it
+## 5. v1 MVP Scope (Must-Haves)
 
-- **2.1 Problem statement:** Describe the user pain point in 2–4 sentences without proposing a technical solution.
-- **2.2 Target users:** Name specific personas and their context (e.g. "busy commuter on mobile").
-- **2.3 v1 scope:** List the smallest set of capabilities that solves the core problem.
-- **2.4 Non-goals:** Be explicit about what you will *not* build in v1 to prevent scope creep.
-- **2.5 Success metrics:** Define measurable outcomes (e.g. completion rate, retention, latency target).
-- **2.6 Open questions:** List unknowns to resolve with the owner before approval.
+### Block & Note Reaction Pills
+- **Dual-mode rendering:** Render interactive clickable reaction pills (`[🔥 2] [💡 1] [+]`) in **both Live Preview** (CodeMirror 6 `ViewPlugin` / Widget) **and Reading View** (`MarkdownPostProcessor`).
+- **Entry points:** Hover/cursor `+` trigger on reactable blocks, command *Add reaction to current block*, editor context menu *Add reaction to block*, and command *Add reaction to current note*.
+- **Click modes:**
+  - **Counter mode:** Click increments (`+1`), right-click or Shift+click decrements/removes.
+  - **Toggle mode:** Click toggles `+1` / `-1`.
+- **Note-level reaction bar:** Optional reaction bar at the top or bottom of a note (or hidden).
 
-## 4. Example - delete me
+### Reaction Picker
+- **Quick-react bar:** Configurable favorite Unicode emojis (`🔥 💡 ❤️ ⭐ 🤔 ✅ 👀 📌`).
+- **Searchable offline Unicode picker:** Curated offline dataset (`~100+` emojis with keywords & categories), zero network calls.
+- **Optional custom image folder:** Off by default; user points to a local vault folder (e.g., `_memes/` or `_reactions/`) containing `png`, `jpg`, `gif`, `webp` files, rendered as crisp `16×16` pill icons.
 
-> **Example - delete me** (fictional app: **Waterlog**)
->
-> - **Problem statement:** People trying to drink more water daily forget how much they have had by afternoon and abandon complex nutrition apps that require logging every meal.
-> - **Target users:**
->   - Primary: Health-conscious adults who want a 2-tap daily water log.
->   - Secondary: Athletes adjusting intake on workout days.
-> - **v1 scope:**
->   - Quick-add preset amounts (250 ml, 500 ml) and custom ml entry.
->   - Configurable daily goal (default 2,000 ml) with progress ring.
->   - 7-day history and current streak counter.
-> - **Non-goals:**
->   - Tracking coffee, food, or calories.
->   - Social leaderboards or friend challenges.
-> - **Success metrics:**
->   - Logging a drink takes <= 2 taps and < 2 seconds.
->   - >= 60% of test users log water on at least 5 of their first 7 days.
+### Storage, Anchoring & Discovery
+- **Sync-friendly vault sidecar JSON:** Stored at a configurable vault path (default `.block-reactions.json` or `block-reactions.json`, configurable in settings) so Obsidian Sync / Syncthing / Git sync reactions cleanly.
+- **Reliable anchoring:** Default `^block-id` added cleanly on first reaction, plus an optional **Never modify Markdown** mode using content fingerprints (`fp-xxxxxxxx`).
+- **Vault event migration:** Automatically migrates or cleans up reaction records on `rename` and `delete`.
+- **Reactions Explorer sidebar:** Dedicated side pane to search, filter by reaction/folder, sort by count or recency, and jump directly to reacted blocks.
 
-## 5. Done when
+## 6. Non-Goals (Explicitly Out of Scope for v1)
 
-- [ ] Problem statement is clear and solution-agnostic.
-- [ ] Target users are defined.
-- [ ] v1 scope and non-goals are agreed upon with no major open questions remaining.
-- [ ] Success metrics are measurable.
-- [ ] Header `Status` is set to `Approved` with approver name and date.
+- Cloud accounts, remote APIs, or real-time WebSocket presence.
+- Multi-author attribution UI (deferred to Phase 2).
+- Automatic frontmatter summary syncing for Bases/Dataview (deferred to Phase 2).
+- Bundled third-party meme or sticker packs.
+
+## 7. Success Metrics
+
+- Adding a reaction takes `<= 2` clicks/taps.
+- Smooth scrolling and typing on `1,000+`-line notes via viewport-scoped CM6 decorations and cached in-memory lookup.
+- Passes `typecheck`, `eslint-plugin-obsidianmd` (`0` errors), Vitest unit tests, and `esbuild` production build cleanly.

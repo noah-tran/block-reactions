@@ -15,15 +15,24 @@ Single source of truth for all coding agents (Claude, Codex, Antigravity, Grok).
 
 ## Project facts
 
-Fill these in once [docs/TRD.md](docs/TRD.md) is approved:
-
 - **Project name:** Block Reactions
 - **Project slug:** block-reactions
-- **Stack:** {{STACK}}
-- **Install command:** `{{INSTALL_CMD}}`
-- **Dev command:** `{{DEV_CMD}}`
-- **Test command:** `{{TEST_CMD}}`
-- **Build command:** `{{BUILD_CMD}}`
+- **Stack:** TypeScript, Obsidian API (`minAppVersion: 1.6.0`, `isDesktopOnly: false`), CodeMirror 6 (`@codemirror/view`, `@codemirror/state`), esbuild, Vitest, ESLint + `eslint-plugin-obsidianmd` (zero runtime dependencies)
+- **Install command:** `npm.cmd install` (use `npm.cmd` on Windows PowerShell)
+- **Dev command:** `npm.cmd run dev`
+- **Test command:** `npm.cmd run test`
+- **Typecheck command:** `npm.cmd run typecheck`
+- **Lint command:** `npm.cmd run lint`
+- **Build command:** `npm.cmd run build`
+
+## Obsidian plugin constraints
+
+- Zero network calls in MVP; do not bundle copyrighted images.
+- Zero `innerHTML` usage; use Obsidian DOM helpers (`createDiv`, `createEl`, `createSpan`, `setText`, `Setting`).
+- Use Vault API (`read`, `modify`, `create`, `normalizePath`, `getResourcePath`) rather than raw adapter calls where possible.
+- Sentence case in all UI text, commands, settings, and notices.
+- Zero default hotkeys.
+- Theme via Obsidian CSS variables.
 
 <!-- model-routing:start -->
 ## Model routing (Claude Code only)

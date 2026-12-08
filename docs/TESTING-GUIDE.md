@@ -1,53 +1,45 @@
-Status: Draft | In review | Approved
-Owner: {{OWNER}}
-Approved by / date: {{APPROVED_BY_DATE}}
-Last updated: {{LAST_UPDATED}}
+Status: Approved
+Owner: noah-tran
+Approved by / date: noah-tran / 2026-12-08
+Last updated: 2026-12-08
 
 # Testing Guide — Block Reactions
 
-## 1. Purpose
+## 1. Automated Tests (Vitest)
 
-This document defines the **verification strategy** (unit, integration, end-to-end, and manual checks) used during **Stage 5 (Build and test)**. It is finalized before or alongside implementation and must be `Approved` before moving to [RELEASE.md](RELEASE.md).
+```powershell
+npm.cmd run test
+```
 
-## 2. Template
+### Covered Modules
+- `tests/anchoring.test.ts`: `extractBlockId`, `appendBlockIdToLine`, `generateBlockId` collision avoidance, `computeContentFingerprint`, `extractExcerpt`, `isReactableLine`, `findBlockEndLine`.
+- `tests/store.test.ts`: `parseStoreJson` / `serializeStoreJson` resilience, `applyReactionClick` (`counter` vs `toggle`), `decrementOrRemoveReaction` pruning, `migrateNotePath`, `removeNoteReactions`, `queryReactedBlocks` filtering & sorting.
+- `tests/custom-images.test.ts`: `slugifyImageShortcode`, `buildCustomImageIndex` folder scoping, extension filtering, `-2`/`-3` collision resolution.
+- `tests/settings.test.ts`: `mergeSettings` defensive clamping & defaults, `parseQuickEmojisInput`.
 
-### 2.1 Test pyramid and commands
-| Layer | What it covers | Command |
-|---|---|---|
-| Unit | {{UNIT_SCOPE}} | `{{UNIT_CMD}}` |
-| Integration | {{INTEGRATION_SCOPE}} | `{{INTEGRATION_CMD}}` |
-| End-to-end (E2E) | {{E2E_SCOPE}} | `{{E2E_CMD}}` |
+## 2. Static Checks
 
-### 2.2 Test data and fixtures
-{{TEST_DATA_GUIDANCE}}
+```powershell
+npm.cmd run typecheck
+npm.cmd run lint
+npm.cmd run build
+```
 
-### 2.3 Manual verification checklist
-- [ ] {{MANUAL_CHECK_1}}
-- [ ] {{MANUAL_CHECK_2}}
-- [ ] Empty, loading, and error states verified for all screens in [APP-FLOW.md](APP-FLOW.md).
+## 3. Manual QA Checklist
 
-## 3. How to fill it
+### Desktop (Windows / macOS / Linux)
+- [ ] In **Live Preview**, place cursor on a paragraph, heading, blockquote, or callout -> click `+` or run **Add reaction to current block** -> pick emoji -> pill renders cleanly below block and `^br-...` ID is appended (when *Never modify Markdown* is off).
+- [ ] Switch to **Reading View** -> verify the exact same reaction pills render and remain clickable.
+- [ ] Test **Counter mode** (click increments, right-click or Shift+click decrements/removes) and **Toggle mode** (click toggles 1 <-> 0).
+- [ ] Test **Never modify Markdown** mode -> verify no `^block-id` is written to the `.md` file and reactions still render via fingerprint.
+- [ ] Test **Note-level reaction bar** in `top`, `bottom`, and `hidden` positions.
+- [ ] Configure **Custom image folder** (e.g. `_memes/`) with PNG/GIF/WebP files -> react with a custom image and verify crisp `16×16` pill icon.
+- [ ] Open **Reactions explorer** sidebar -> filter by reaction/folder/text, sort by count/recency, click an entry to jump to the block.
+- [ ] Rename and delete a reacted note -> verify sidecar JSON migrates/cleans up automatically.
+- [ ] Test a `1,000+`-line note -> verify smooth scrolling and typing.
+- [ ] Verify both **Light** and **Dark** themes.
 
-- **2.1 Test pyramid and commands:** Define what belongs in unit, integration, and E2E tests, and list the exact runnable commands.
-- **2.2 Test data and fixtures:** Explain how tests isolate state (e.g. in-memory DB, temp directories, seeded fixtures) so runs are repeatable.
-- **2.3 Manual verification checklist:** List flows that require human visual or interactive checks before release.
-
-## 4. Example - delete me
-
-> **Example - delete me** (fictional app: **Waterlog**)
->
-> - **Test pyramid:**
->   - Unit: Input validation (`amountMl` bounds) and streak calculation (`npm test -- unit`).
->   - Integration: API routes against a temporary SQLite file (`npm test -- integration`).
->   - E2E: Open `Today`, tap `+250 ml`, reload page, assert progress persists (`npm run test:e2e`).
-> - **Test data:** Each integration test creates a fresh temp SQLite DB and removes it on teardown.
-> - **Manual checklist:**
->   - [ ] Verify progress ring animates smoothly on mobile viewport (375px width).
->   - [ ] Verify offline/API failure shows the inline retry banner.
-
-## 5. Done when
-
-- [ ] Unit, integration, and E2E commands are documented and runnable.
-- [ ] All automated tests pass on the release candidate branch.
-- [ ] Manual verification checklist is completed and signed off.
-- [ ] Header `Status` is set to `Approved` with approver name and date.
+### Mobile (iOS / Android)
+- [ ] Tap `+` or run **Add reaction to current block** -> picker modal opens cleanly and tiles are easy to tap.
+- [ ] Tap reaction pills in Live Preview and Reading View -> counts update smoothly without layout jitter.
+- [ ] Open **Reactions explorer** in mobile side drawer -> tap entry to jump to note.

@@ -1,62 +1,54 @@
-Status: Draft | In review | Approved
-Owner: {{OWNER}}
-Approved by / date: {{APPROVED_BY_DATE}}
-Last updated: {{LAST_UPDATED}}
+Status: Approved
+Owner: noah-tran
+Approved by / date: noah-tran / 2026-12-08
+Last updated: 2026-12-08
 
-# Application Flow — Block Reactions
+# Application Flow (APP-FLOW) — Block Reactions
 
-## 1. Purpose
+## 1. High-Level User Flow
 
-This document defines the **information architecture, user journeys, screen inventory, and UI states** (empty, loading, error). It is written in **Stage 2** after [PRD.md](PRD.md) is `Approved`, and must be marked `Approved` before writing [TRD.md](TRD.md).
+```mermaid
+flowchart TD
+    User(["User in Obsidian"]) --> Hover["Cursor/Hover on Block -> Click +"]
+    User --> EditorMenu["Editor Context Menu -> Add reaction to block"]
+    User --> CmdBlock["Command: Add reaction to current block"]
+    User --> CmdNote["Command: Add reaction to current note"]
+    User --> ExplorerCmd["Ribbon / Command: Open reactions explorer"]
 
-## 2. Template
+    Hover --> Picker["Reaction Picker Modal (Quick Bar + Search + Optional Custom Images)"]
+    EditorMenu --> Picker
+    CmdBlock --> Picker
+    CmdNote --> Picker
 
-### 2.1 Information architecture
-{{INFORMATION_ARCHITECTURE}}
+    Picker -->|"Select emoji or custom image"| AnchorCheck{"Anchor mode?"}
+    AnchorCheck -->|"Block ID (default)"| EnsureId["Ensure ^br-xxxxxx on block end line"]
+    AnchorCheck -->|"Never modify Markdown"| HashLine["Compute fp-xxxxxxxx fingerprint"]
 
-### 2.2 Core user flows
-1. **{{FLOW_1_NAME}}:** {{FLOW_1_STEPS}}
-2. **{{FLOW_2_NAME}}:** {{FLOW_2_STEPS}}
+    EnsureId --> UpdateStore["Update in-memory store + debounced sidecar JSON write"]
+    HashLine --> UpdateStore
+    UpdateStore --> RefreshViews["Refresh Live Preview, Reading View, Note Bar & Explorer"]
 
-### 2.3 Screen list
+    PillClick["Click existing pill"] --> Mode{"Click mode?"}
+    Mode -->|"Counter"| Inc["+1 (Right-click / Shift+click: -1)"]
+    Mode -->|"Toggle"| Tog["Toggle 1 <-> 0"]
+    Inc --> UpdateStore
+    Tog --> UpdateStore
 
-| Screen | Route / Entry | Primary action | Key data shown |
-|---|---|---|---|
-| {{SCREEN_1}} | {{ROUTE_1}} | {{ACTION_1}} | {{DATA_1}} |
+    ExplorerCmd --> Explorer["Reactions Explorer Sidebar"]
+    Explorer -->|"Click result card"| Jump["Open note & scroll to block (^id or lineHint)"]
+```
 
-### 2.4 State matrix (empty / loading / error)
+## 2. Views & Modals
 
-| Screen | Empty state | Loading state | Error state |
-|---|---|---|---|
-| {{SCREEN_1}} | {{EMPTY_1}} | {{LOADING_1}} | {{ERROR_1}} |
+1. **Inline Reaction Pills (Live Preview & Reading View):** Compact pill row (`[🔥 2] [💡 1] [+]`) rendered cleanly below reactable blocks without altering reading flow.
+2. **Note-Level Reaction Bar:** Optional compact bar at the top or bottom of the active note (`__note__` anchor).
+3. **Reaction Picker Modal (`ReactionPickerModal`):** Quick-react emoji strip, search input, `All / Emoji / Custom` filter tabs, scrollable grid of touch-friendly tiles.
+4. **Reactions Explorer Sidebar (`ReactionsExplorerView`):** Search input, reaction filter chips, sort dropdown (`Most reacted` / `Most recent`), clickable block cards showing excerpt + note path + reaction summary.
+5. **Plugin Settings Tab (`BlockReactionsSettingTab`):** Sections using `.setHeading()`: **Behavior**, **Appearance**, **Storage & anchoring**, **Custom images**, **Maintenance**.
 
-## 3. How to fill it
+## 3. Edge & Empty States
 
-- **2.1 Information architecture:** Sketch the top-level navigation structure (tabs, sidebar, routes) as a simple tree or list.
-- **2.2 Core user flows:** Write step-by-step happy paths for every v1 scope item in `PRD.md`.
-- **2.3 Screen list:** List every screen or view, how the user reaches it, and its main action.
-- **2.4 State matrix:** Explicitly specify what the user sees when there is no data, while data is loading, and when an action fails.
-
-## 4. Example - delete me
-
-> **Example - delete me** (fictional app: **Waterlog**)
->
-> - **Information architecture:** Single-level 2-tab layout: `Today` (home) and `History` (7-day view), plus a `Settings` modal/sheet.
-> - **Core user flows:**
->   1. **Log water:** Open `Today` -> tap `+250 ml` preset -> progress ring increments immediately -> streak updates if daily goal is reached.
->   2. **Update daily goal:** Open `Settings` -> enter new ml target -> save -> `Today` ring recalculates percentage.
-> - **Screen list:**
->   - `Today` (`/today`): Quick-add buttons (`+250 ml`, `+500 ml`, `+Custom`), daily progress ring, today's log entries with undo/delete.
->   - `History` (`/history`): 7-day bar summary, current streak count.
->   - `Settings` (`/settings`): Daily goal input, unit display (ml).
-> - **State matrix (`Today`):**
->   - Empty: "No water logged yet today. Tap +250 ml to start."
->   - Loading: Skeleton ring and disabled preset buttons.
->   - Error: Inline banner "Could not save entry. Retry." with retry action.
-
-## 5. Done when
-
-- [ ] Every v1 scope item in `PRD.md` maps to a user flow and screen.
-- [ ] All screens have defined empty, loading, and error states.
-- [ ] Navigation structure is unambiguous.
-- [ ] Header `Status` is set to `Approved` with approver name and date.
+- **Empty note / non-reactable line (frontmatter or inside fenced code block):** Command shows a clear sentence-case `Notice` instead of attaching an invalid anchor.
+- **Custom image folder missing or empty:** Custom tab shows a helpful message pointing to Settings; built-in Unicode emojis remain fully usable.
+- **Renamed or deleted note:** Vault `rename` migrates `notes[oldPath] -> notes[newPath]`; `delete` removes `notes[path]`.
+- **Orphaned entries (files deleted outside Obsidian):** Maintenance button *Clean up orphaned notes* prunes stale entries safely.
