@@ -1,6 +1,6 @@
-# Start Here — {{PROJECT_NAME}}
+# Start Here — Block Reactions
 
-Welcome to `{{project-slug}}`. This guide explains how to take this project from initial idea to release using a gated, doc-first workflow.
+Welcome to `block-reactions`. This guide explains how to take this project from initial idea to release using a gated, doc-first workflow.
 
 ## How to use this template
 

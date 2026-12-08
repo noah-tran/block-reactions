@@ -3,7 +3,7 @@ Owner: {{OWNER}}
 Approved by / date: {{APPROVED_BY_DATE}}
 Last updated: {{LAST_UPDATED}}
 
-# Implementation Plan — {{PROJECT_NAME}}
+# Implementation Plan — Block Reactions
 
 ## 1. Purpose
 

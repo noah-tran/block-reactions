@@ -1,11 +1,15 @@
-# {{PROJECT_NAME}}
+# Block Reactions
+
+> Clickable emoji and custom-image reaction pills for Markdown blocks in Obsidian (Local-first, Desktop & Mobile, MIT).
+>
+> **Start here:** Read [BRIEF.md](BRIEF.md) for the full product brief and next steps, then follow [docs/00-START-HERE.md](docs/00-START-HERE.md).
 
 > Built from `prj-template` — a stack-agnostic, gate-driven project template from naming to release, with an optional model routing kit for Claude Code.
 
 ## Getting started
 
 1. **Create your repository** from this template (or clone it).
-2. **Run the init script** to set your project name and slug, replace `{{PROJECT_NAME}}` / `{{project-slug}}` placeholders, and reset `CHANGELOG.md`:
+2. **Run the init script** to set your project name and slug, replace `Block Reactions` / `block-reactions` placeholders, and reset `CHANGELOG.md`:
    - macOS / Linux: `./scripts/init.sh`
    - Windows (PowerShell): `.\scripts\init.ps1`
 3. **Open [docs/00-START-HERE.md](docs/00-START-HERE.md)** to follow the gated lifecycle from PRD to release.

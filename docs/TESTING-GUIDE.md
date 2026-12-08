@@ -3,7 +3,7 @@ Owner: {{OWNER}}
 Approved by / date: {{APPROVED_BY_DATE}}
 Last updated: {{LAST_UPDATED}}
 
-# Testing Guide — {{PROJECT_NAME}}
+# Testing Guide — Block Reactions
 
 ## 1. Purpose
 

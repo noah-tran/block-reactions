@@ -27,8 +27,8 @@ Get-ChildItem -Path $RepoRoot -Recurse -File | Where-Object {
   -not ($rel -match '^[\\/]\.git([\\/]|$)' -or $rel -match '^[\\/]\.claude([\\/]|$)')
 } | ForEach-Object {
   $content = [System.IO.File]::ReadAllText($_.FullName, $Utf8NoBom)
-  if ($content.Contains("{{PROJECT_NAME}}") -or $content.Contains("{{project-slug}}")) {
-    $updated = $content.Replace("{{PROJECT_NAME}}", $ProjectName).Replace("{{project-slug}}", $ProjectSlug)
+  if ($content.Contains("Block Reactions") -or $content.Contains("block-reactions")) {
+    $updated = $content.Replace("Block Reactions", $ProjectName).Replace("block-reactions", $ProjectSlug)
     [System.IO.File]::WriteAllText($_.FullName, $updated, $Utf8NoBom)
   }
 }

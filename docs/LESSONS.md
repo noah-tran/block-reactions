@@ -1,4 +1,4 @@
-# Lessons Learned — {{PROJECT_NAME}}
+# Lessons Learned — Block Reactions
 
 A running try-and-fail log recorded during development and **Stage 7 (Post-release)** so we do not repeat the same mistakes.
 
